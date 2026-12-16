@@ -121,7 +121,99 @@ elif price_range == "Over 500":
     filtered_df = filtered_df[filtered_df["price"] > 500]
 
 # Display filtered listing count
-st.sidebar.metric("Matching Listings", f"{len(filtered_df):,}")
+st.sidebar.metric("Matching Listings", f"{len(filtered_df):,}") 
+# ==============================
+# Dynamic KPI Calculations
+# ==============================
+
+total_listings = len(filtered_df)
+
+unique_hosts = filtered_df["host_id"].nunique()
+
+median_price = filtered_df["price"].median()
+
+guest_rating = filtered_df["review_scores_rating"].mean()
+
+host_status_valid = filtered_df["host_is_superhost"].isin(["t", "f"])
+
+superhost_rate = (
+    filtered_df.loc[host_status_valid, "host_is_superhost"]
+    .eq("t").mean() * 100
+)
+
+avg_availability = filtered_df["availability_365"].mean()
+
+price_coverage = (
+    filtered_df["price"].notna().mean() * 100
+)
+
+rating_coverage = (
+    filtered_df["review_scores_rating"].notna().mean() * 100
+)
+
+# Handle missing KPI values
+def format_kpi(value, pattern):
+    return format(value, pattern) if pd.notna(value) else "N/A"
+
+# ==============================
+# KPI Cards Layout
+# ==============================
+
+st.markdown("### Key Performance Indicators")
+
+row1 = st.columns(4)
+
+row1[0].metric(
+    "Total Listings", f"{total_listings:,}", border=True
+)
+
+row1[1].metric(
+    "Unique Hosts", f"{unique_hosts:,}", border=True
+)
+
+row1[2].metric(
+    "Median Price",
+    format_kpi(median_price, ",.0f"),
+    border=True
+)
+
+row1[3].metric(
+    "Guest Rating",
+    f"{guest_rating:.2f} / 5" if pd.notna(guest_rating) else "N/A",
+    border=True
+)
+
+row2 = st.columns(4)
+
+row2[0].metric(
+    "Superhost Rate",
+    format_kpi(superhost_rate, ".2f%"),
+    border=True
+) if False else row2[0].metric(
+    "Superhost Rate",
+    f"{superhost_rate:.2f}%" if pd.notna(superhost_rate) else "N/A",
+    border=True
+)
+
+row2[1].metric(
+    "Avg. Availability",
+    f"{avg_availability:.1f} days" if pd.notna(avg_availability) else "N/A",
+    border=True
+)
+
+row2[2].metric(
+    "Price Coverage",
+    f"{price_coverage:.2f}%" if pd.notna(price_coverage) else "N/A",
+    border=True
+)
+
+row2[3].metric(
+    "Rating Coverage",
+    f"{rating_coverage:.2f}%" if pd.notna(rating_coverage) else "N/A",
+    border=True
+)
+
+st.divider()
 # Dashboard navigation
 tab1, tab2, tab3, tab4 = st.tabs([
     "Market & Location",
