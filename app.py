@@ -37,7 +37,44 @@ st.caption(
 # Sidebar
 st.sidebar.title("Dashboard Filters")
 st.sidebar.markdown("Customize your market analysis.")
+# Interactive dashboard filters
 
+neighbourhood = st.sidebar.selectbox(
+    "Neighbourhood",
+    ["All"] + sorted(
+        df["neighbourhood_cleansed"].dropna().unique().tolist()
+    )
+)
+
+room_type = st.sidebar.selectbox(
+    "Room Type",
+    ["All"] + sorted(
+        df["room_type"].dropna().unique().tolist()
+    )
+)
+
+property_type = st.sidebar.selectbox(
+    "Property Type",
+    ["All"] + sorted(
+        df["property_type"].dropna().unique().tolist()
+    )
+)
+
+host_status = st.sidebar.selectbox(
+    "Host Status",
+    ["All", "Superhost", "Non-Superhost"]
+)
+
+price_range = st.sidebar.selectbox(
+    "Price Range",
+    [
+        "All Prices",
+        "Under 100",
+        "100–200",
+        "200–500",
+        "Over 500"
+    ]
+)
 # Dashboard navigation
 tab1, tab2, tab3, tab4 = st.tabs([
     "Market & Location",
