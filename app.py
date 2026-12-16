@@ -75,6 +75,53 @@ price_range = st.sidebar.selectbox(
         "Over 500"
     ]
 )
+# Dynamic data filtering
+
+filtered_df = df.copy()
+
+if neighbourhood != "All":
+    filtered_df = filtered_df[
+        filtered_df["neighbourhood_cleansed"] == neighbourhood
+    ]
+
+if room_type != "All":
+    filtered_df = filtered_df[
+        filtered_df["room_type"] == room_type
+    ]
+
+if property_type != "All":
+    filtered_df = filtered_df[
+        filtered_df["property_type"] == property_type
+    ]
+
+if host_status == "Superhost":
+    filtered_df = filtered_df[
+        filtered_df["host_is_superhost"] == "t"
+    ]
+
+elif host_status == "Non-Superhost":
+    filtered_df = filtered_df[
+        filtered_df["host_is_superhost"] == "f"
+    ]
+
+if price_range == "Under 100":
+    filtered_df = filtered_df[filtered_df["price"] < 100]
+
+elif price_range == "100–200":
+    filtered_df = filtered_df[
+        filtered_df["price"].between(100, 200, inclusive="left")
+    ]
+
+elif price_range == "200–500":
+    filtered_df = filtered_df[
+        filtered_df["price"].between(200, 500)
+    ]
+
+elif price_range == "Over 500":
+    filtered_df = filtered_df[filtered_df["price"] > 500]
+
+# Display filtered listing count
+st.sidebar.metric("Matching Listings", f"{len(filtered_df):,}")
 # Dashboard navigation
 tab1, tab2, tab3, tab4 = st.tabs([
     "Market & Location",
