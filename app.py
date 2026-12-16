@@ -187,8 +187,9 @@ row2 = st.columns(4)
 
 row2[0].metric(
     "Superhost Rate",
-    format_kpi(superhost_rate, ".2f%"),
+    f"{superhost_rate:.2f}%" if pd.notna(superhost_rate) else "N/A",
     border=True
+)
 ) if False else row2[0].metric(
     "Superhost Rate",
     f"{superhost_rate:.2f}%" if pd.notna(superhost_rate) else "N/A",
