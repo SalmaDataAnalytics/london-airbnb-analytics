@@ -404,7 +404,47 @@ with tab2:
         fig_room_type,
         use_container_width=True
     )
-with tab3:
+        # Top 10 property types
+    property_distribution = (
+        filtered_df["property_type"]
+        .value_counts()
+        .head(10)
+        .reset_index()
+    )
+
+    property_distribution.columns = [
+        "Property Type", "Listings"
+    ]
+
+    fig_property_type = px.bar(
+        property_distribution,
+        x="Listings",
+        y="Property Type",
+        orientation="h",
+        title="Top 10 Property Types by Listings",
+        text="Listings",
+        color_discrete_sequence=["#168B89"]
+    )
+
+    fig_property_type.update_layout(
+        yaxis=dict(autorange="reversed"),
+        xaxis_title="Number of Listings",
+        yaxis_title=None,
+        template="plotly_white",
+        height=450
+    )
+
+    fig_property_type.update_traces(
+        texttemplate="%{text:,}",
+        textposition="outside",
+        cliponaxis=False
+    )
+
+    st.plotly_chart(
+        fig_property_type,
+        use_container_width=True
+    )
+with tab3:  
     st.subheader("Pricing & Availability Intelligence")
 
 with tab4:
