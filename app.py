@@ -337,9 +337,10 @@ with tab1:
                 "latitude": False,
                 "longitude": False
             },
+            center={"lat": 51.5074, "lon": -0.1278},
             zoom=10,
             height=550,
-            map_style="open-street-map",
+            map_style="carto-positron",
             color_discrete_sequence=["#168B89"]
         )
 
