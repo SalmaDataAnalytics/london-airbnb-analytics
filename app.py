@@ -444,6 +444,98 @@ with tab2:
         fig_property_type,
         use_container_width=True
     )
+    # Accommodation pricing comparison
+    st.markdown("#### Accommodation Pricing Analysis")
+
+    price_col1, price_col2 = st.columns(2)
+
+    # Median price by room type
+    room_prices = (
+        filtered_df
+        .groupby("room_type")["price"]
+        .median()
+        .dropna()
+        .sort_values(ascending=False)
+        .reset_index()
+    )
+
+    room_prices.columns = ["Room Type", "Median Price"]
+
+    fig_room_price = px.bar(
+        room_prices,
+        x="Median Price",
+        y="Room Type",
+        orientation="h",
+        title="Median Price by Room Type",
+        text="Median Price",
+        color_discrete_sequence=["#168B89"]
+    )
+
+    # Median price by property type
+    property_prices = (
+        filtered_df
+        .groupby("property_type")["price"]
+        .median()
+        .dropna()
+        .sort_values(ascending=False)
+        .head(10)
+        .reset_index()
+    )
+
+    property_prices.columns = [
+        "Property Type", "Median Price"
+    ]
+
+    fig_property_price = px.bar(
+        property_prices,
+        x="Median Price",
+        y="Property Type",
+        orientation="h",
+        title="Top 10 Property Types by Median Price",
+        text="Median Price",
+        color_discrete_sequence=["#168B89"]
+    )
+
+    # Shared price scale for fair comparison
+    max_price = max(
+        room_prices["Median Price"].max()
+        if not room_prices.empty else 0,
+        property_prices["Median Price"].max()
+        if not property_prices.empty else 0,
+        1
+    )
+
+    for fig in [fig_room_price, fig_property_price]:
+        fig.update_layout(
+            yaxis=dict(autorange="reversed"),
+            xaxis_title="Median Price",
+            xaxis_range=[0, max_price * 1.15],
+            yaxis_title=None,
+            template="plotly_white",
+            height=450
+        )
+
+        fig.update_traces(
+            texttemplate="%{text:,.0f}",
+            textposition="outside",
+            cliponaxis=False
+        )
+
+    price_col1.plotly_chart(
+        fig_room_price,
+        use_container_width=True
+    )
+
+    price_col2.plotly_chart(
+        fig_property_price,
+        use_container_width=True
+    )
+
+    st.caption(
+        "Median prices are based on available price data. "
+        "Property types with few priced listings "
+        "may produce less reliable estimates."
+    )
 with tab3:  
     st.subheader("Pricing & Availability Intelligence")
 
