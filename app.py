@@ -221,6 +221,48 @@ tab1, tab2, tab3, tab4 = st.tabs([
 with tab1:
     st.subheader("Market & Location Intelligence")
 
+    import plotly.express as px
+
+    # Listings by neighbourhood
+    neighbourhood_listings = (
+        filtered_df["neighbourhood_cleansed"]
+        .value_counts()
+        .head(10)
+        .reset_index()
+    )
+
+    neighbourhood_listings.columns = [
+        "Neighbourhood", "Listings"
+    ]
+
+    fig_neighbourhood = px.bar(
+        neighbourhood_listings,
+        x="Listings",
+        y="Neighbourhood",
+        orientation="h",
+        title="Top 10 Neighbourhoods by Listings",
+        text="Listings",
+        color_discrete_sequence=["#168B89"]
+    )
+
+    fig_neighbourhood.update_layout(
+        yaxis=dict(autorange="reversed"),
+        xaxis_title="Number of Listings",
+        yaxis_title=None,
+        template="plotly_white",
+        height=450
+    )
+
+    fig_neighbourhood.update_traces(
+        textposition="outside",
+        cliponaxis=False
+    )
+
+    st.plotly_chart(
+        fig_neighbourhood,
+        use_container_width=True
+    )
+
 with tab2:
     st.subheader("Accommodation & Property Intelligence")
 
