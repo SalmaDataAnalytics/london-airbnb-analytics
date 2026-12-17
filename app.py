@@ -304,7 +304,63 @@ with tab1:
     st.plotly_chart(
         fig_neighbourhood_price,
         use_container_width=True
+    ) 
+    # Geographical distribution map
+    map_df = filtered_df.dropna(
+        subset=["latitude", "longitude"]
+    ).copy()
+
+    # Limit map points for better performance
+    if len(map_df) > 10000:
+        map_df = map_df.sample(
+            n=10000,
+            random_state=42
+        )
+
+    st.markdown("#### Geographical Distribution of Listings")
+
+    st.caption(
+        f"Displaying {len(map_df):,} listings on the map "
+        "(maximum 10,000 points for performance)."
     )
+
+    if not map_df.empty:
+
+        fig_map = px.scatter_map(
+            map_df,
+            lat="latitude",
+            lon="longitude",
+            hover_name="neighbourhood_cleansed",
+            hover_data={
+                "room_type": True,
+                "price": True,
+                "latitude": False,
+                "longitude": False
+            },
+            zoom=10,
+            height=550,
+            map_style="open-street-map",
+            color_discrete_sequence=["#168B89"]
+        )
+
+        fig_map.update_traces(
+            marker=dict(
+                size=6,
+                opacity=0.55
+            )
+        )
+
+        fig_map.update_layout(
+            margin=dict(l=0, r=0, t=0, b=0)
+        )
+
+        st.plotly_chart(
+            fig_map,
+            use_container_width=True
+        )
+
+    else:
+        st.info("No listings available for the selected filters.")
 with tab2:
     st.subheader("Accommodation & Property Intelligence")
 
