@@ -262,7 +262,49 @@ with tab1:
         fig_neighbourhood,
         use_container_width=True
     )
+    # Median price by neighbourhood
+    neighbourhood_prices = (
+        filtered_df
+        .groupby("neighbourhood_cleansed")["price"]
+        .median()
+        .dropna()
+        .sort_values(ascending=False)
+        .head(10)
+        .reset_index()
+    )
 
+    neighbourhood_prices.columns = [
+        "Neighbourhood", "Median Price"
+    ]
+
+    fig_neighbourhood_price = px.bar(
+        neighbourhood_prices,
+        x="Median Price",
+        y="Neighbourhood",
+        orientation="h",
+        title="Top 10 Neighbourhoods by Median Price",
+        text="Median Price",
+        color_discrete_sequence=["#168B89"]
+    )
+
+    fig_neighbourhood_price.update_layout(
+        yaxis=dict(autorange="reversed"),
+        xaxis_title="Median Price",
+        yaxis_title=None,
+        template="plotly_white",
+        height=450
+    )
+
+    fig_neighbourhood_price.update_traces(
+        texttemplate="%{text:,.0f}",
+        textposition="outside",
+        cliponaxis=False
+    )
+
+    st.plotly_chart(
+        fig_neighbourhood_price,
+        use_container_width=True
+    )
 with tab2:
     st.subheader("Accommodation & Property Intelligence")
 
