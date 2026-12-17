@@ -364,7 +364,46 @@ with tab1:
         st.info("No listings available for the selected filters.")
 with tab2:
     st.subheader("Accommodation & Property Intelligence")
+    # Room type distribution
+    room_distribution = (
+        filtered_df["room_type"]
+        .value_counts()
+        .reset_index()
+    )
 
+    room_distribution.columns = [
+        "Room Type", "Listings"
+    ]
+
+    fig_room_type = px.pie(
+        room_distribution,
+        names="Room Type",
+        values="Listings",
+        hole=0.55,
+        title="Room Type Distribution",
+        color_discrete_sequence=[
+            "#168B89",
+            "#264653",
+            "#E9C46A",
+            "#E76F51"
+        ]
+    )
+
+    fig_room_type.update_traces(
+        textposition="inside",
+        textinfo="percent+label"
+    )
+
+    fig_room_type.update_layout(
+        template="plotly_white",
+        height=450,
+        legend_title_text="Room Type"
+    )
+
+    st.plotly_chart(
+        fig_room_type,
+        use_container_width=True
+    )
 with tab3:
     st.subheader("Pricing & Availability Intelligence")
 
