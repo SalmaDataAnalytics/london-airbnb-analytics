@@ -189,12 +189,7 @@ row2[0].metric(
     "Superhost Rate",
     f"{superhost_rate:.2f}%" if pd.notna(superhost_rate) else "N/A",
     border=True
-)
-) if False else row2[0].metric(
-    "Superhost Rate",
-    f"{superhost_rate:.2f}%" if pd.notna(superhost_rate) else "N/A",
-    border=True
-)
+) 
 
 row2[1].metric(
     "Avg. Availability",
