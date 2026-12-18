@@ -29,9 +29,10 @@ st.title("London Airbnb Analytics")
 st.markdown("### Market Intelligence & Guest Experience")
 
 st.caption(
-    "An interactive dashboard exploring London's "
-    "Airbnb market, pricing, guest experience, "
-    "and host performance."
+    "An interactive analytics dashboard designed to help "
+    "hosts, travelers, and market analysts explore London's "
+    "short-term rental market, compare pricing, evaluate "
+    "accommodation options, and understand guest experience."
 )
 
 # Sidebar
