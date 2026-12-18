@@ -608,5 +608,70 @@ with tab3:
         st.info(
             "No price data available for the selected filters."
         )
+    # Price vs availability analysis
+    st.markdown("#### Price vs. Availability")
+
+    availability_df = filtered_df.dropna(
+        subset=["price", "availability_365"]
+    ).copy()
+
+    if price_view == "Exclude Outliers" and not availability_df.empty:
+        availability_df = availability_df[
+            availability_df["price"].between(
+                lower_bound, upper_bound
+            )
+        ]
+
+    if not availability_df.empty:
+
+        # Limit points for better performance
+        scatter_df = availability_df.copy()
+
+        if len(scatter_df) > 10000:
+            scatter_df = scatter_df.sample(
+                n=10000,
+                random_state=42
+            )
+
+        fig_price_availability = px.scatter(
+            scatter_df,
+            x="price",
+            y="availability_365",
+            hover_name="neighbourhood_cleansed",
+            hover_data=["room_type", "property_type"],
+            title="Relationship Between Price and Availability",
+            color_discrete_sequence=["#168B89"],
+            opacity=0.45
+        )
+
+        fig_price_availability.update_layout(
+            template="plotly_white",
+            xaxis_title="Price",
+            yaxis_title="Annual Availability (Days)",
+            yaxis_range=[-5, 370],
+            height=500
+        )
+
+        fig_price_availability.update_traces(
+            marker=dict(size=6)
+        )
+
+        st.plotly_chart(
+            fig_price_availability,
+            use_container_width=True
+        )
+
+        st.caption(
+            f"Displaying {len(scatter_df):,} of "
+            f"{len(availability_df):,} eligible listings. "
+            "Availability does not directly measure "
+            "occupancy or booking demand."
+        )
+
+    else:
+        st.info(
+            "No price and availability data "
+            "for the selected filters."
+        )
 with tab4:
     st.subheader("Guest Experience & Host Performance")
