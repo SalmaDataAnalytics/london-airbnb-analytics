@@ -755,3 +755,88 @@ with tab4:
             "No review scores available "
             "for the selected filters."
         )
+    # Price vs guest rating analysis
+    st.markdown("#### Price vs. Guest Rating")
+
+    rating_price_df = filtered_df.dropna(
+        subset=["price", "review_scores_rating"]
+    ).copy()
+
+    # Validate prices and guest ratings
+    rating_price_df = rating_price_df[
+        (rating_price_df["price"] > 0)
+        & rating_price_df["review_scores_rating"].between(1, 5)
+    ]
+
+    rating_price_view = st.radio(
+        "Price vs. Rating View",
+        ["Exclude Outliers", "All Prices"],
+        horizontal=True,
+        key="rating_price_view"
+    )
+
+    # Calculate market-wide IQR boundaries
+    rating_q1 = df["price"].quantile(0.25)
+    rating_q3 = df["price"].quantile(0.75)
+    rating_iqr = rating_q3 - rating_q1
+
+    rating_lower = rating_q1 - 1.5 * rating_iqr
+    rating_upper = rating_q3 + 1.5 * rating_iqr
+
+    if rating_price_view == "Exclude Outliers":
+        rating_price_df = rating_price_df[
+            rating_price_df["price"].between(
+                rating_lower, rating_upper
+            )
+        ]
+
+    if not rating_price_df.empty:
+
+        rating_scatter_df = rating_price_df.copy()
+
+        # Limit points for better performance
+        if len(rating_scatter_df) > 10000:
+            rating_scatter_df = rating_scatter_df.sample(
+                n=10000,
+                random_state=42
+            )
+
+        fig_price_rating = px.scatter(
+            rating_scatter_df,
+            x="price",
+            y="review_scores_rating",
+            hover_name="neighbourhood_cleansed",
+            hover_data=["room_type", "property_type"],
+            title="Relationship Between Price and Guest Rating",
+            color_discrete_sequence=["#168B89"],
+            opacity=0.45
+        )
+
+        fig_price_rating.update_layout(
+            template="plotly_white",
+            xaxis_title="Price",
+            yaxis_title="Overall Guest Rating (out of 5)",
+            yaxis_range=[0.9, 5.1],
+            height=500
+        )
+
+        fig_price_rating.update_traces(
+            marker=dict(size=6)
+        )
+
+        st.plotly_chart(
+            fig_price_rating,
+            use_container_width=True
+        )
+
+        st.caption(
+            f"Displaying {len(rating_scatter_df):,} of "
+            f"{len(rating_price_df):,} eligible listings. "
+            "The relationship does not imply causation."
+        )
+
+    else:
+        st.info(
+            "No price and rating data available "
+            "for the selected filters."
+        )
