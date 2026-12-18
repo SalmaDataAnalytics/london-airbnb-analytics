@@ -674,4 +674,84 @@ with tab3:
             "for the selected filters."
         )
 with tab4:
-    st.subheader("Guest Experience & Host Performance")
+    st.subheader("Guest Experience Intelligence")
+
+    # Guest review scores analysis
+    st.markdown("#### Guest Review Scores")
+
+    review_metrics = {
+        "review_scores_communication": "Communication",
+        "review_scores_checkin": "Check-in",
+        "review_scores_location": "Location",
+        "review_scores_accuracy": "Accuracy",
+        "review_scores_cleanliness": "Cleanliness",
+        "review_scores_value": "Value"
+    }
+
+    review_data = filtered_df[
+        list(review_metrics.keys())
+    ].copy()
+
+    # Keep review scores within the 1-5 range
+    review_data = review_data.where(
+        review_data.ge(1) & review_data.le(5)
+    )
+
+    review_averages = (
+        review_data.mean()
+        .dropna()
+        .sort_values(ascending=False)
+        .reset_index()
+    )
+
+    review_averages.columns = [
+        "Review Category", "Average Score"
+    ]
+
+    review_averages["Review Category"] = (
+        review_averages["Review Category"]
+        .map(review_metrics)
+    )
+
+    if not review_averages.empty:
+
+        fig_review_scores = px.bar(
+            review_averages,
+            x="Average Score",
+            y="Review Category",
+            orientation="h",
+            title="Average Guest Review Scores",
+            text="Average Score",
+            color_discrete_sequence=["#168B89"]
+        )
+
+        fig_review_scores.update_layout(
+            template="plotly_white",
+            yaxis=dict(autorange="reversed"),
+            xaxis_title="Average Rating (out of 5)",
+            xaxis_range=[0, 5.5],
+            yaxis_title=None,
+            height=450
+        )
+
+        fig_review_scores.update_traces(
+            texttemplate="%{text:.2f}",
+            textposition="outside",
+            cliponaxis=False
+        )
+
+        st.plotly_chart(
+            fig_review_scores,
+            use_container_width=True
+        )
+
+        st.caption(
+            "Average scores are based on available "
+            "reviews within the 1-5 rating range."
+        )
+
+    else:
+        st.info(
+            "No review scores available "
+            "for the selected filters."
+        )
