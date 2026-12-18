@@ -244,6 +244,65 @@ with st.expander(
             "Use the dashboard filters to explore specific "
             "market segments and accommodation options."
         )
+                # Pricing Intelligence
+        st.markdown(
+            "#### :material/payments: Pricing Intelligence"
+        )
+
+        market_median_price = df["price"].median()
+
+        if (
+            pd.notna(median_price)
+            and pd.notna(market_median_price)
+            and market_median_price > 0
+        ):
+            price_difference = (
+                (median_price - market_median_price)
+                / market_median_price * 100
+            )
+
+            price_col1, price_col2 = st.columns(2)
+
+            price_col1.metric(
+                "Selected Median Price",
+                f"{median_price:,.0f}"
+            )
+
+            price_col2.metric(
+                "Market Median Price",
+                f"{market_median_price:,.0f}"
+            )
+
+            if price_difference > 0.05:
+                st.write(
+                    f"The selected segment's median price is "
+                    f"**{price_difference:.1f}% higher** "
+                    f"than the overall London market median."
+                )
+
+            elif price_difference < -0.05:
+                st.write(
+                    f"The selected segment's median price is "
+                    f"**{abs(price_difference):.1f}% lower** "
+                    f"than the overall London market median."
+                )
+
+            else:
+                st.write(
+                    "The selected segment's median price "
+                    "is in line with the overall market median."
+                )
+
+            st.caption(
+                "This is a market-wide benchmark based on "
+                "available prices, not a like-for-like "
+                "property comparison."
+            )
+
+        else:
+            st.info(
+                "Insufficient price data for comparison."
+            )
 # Dashboard navigation
 tab1, tab2, tab3, tab4 = st.tabs([
     "Market & Location",
