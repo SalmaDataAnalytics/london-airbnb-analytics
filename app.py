@@ -214,6 +214,36 @@ row2[3].metric(
     border=True
 )
 st.divider()
+# Dynamic Business Insights
+with st.expander(
+    "Dynamic Business Insights",
+    expanded=False
+):
+    st.caption(
+        "Actionable insights based on your selected filters."
+    )
+
+    if filtered_df.empty:
+        st.info(
+            "No insights available for the selected filters."
+        )
+
+    else:
+        # Market Overview
+        st.markdown(
+            "#### :material/monitoring: Market Overview"
+        )
+
+        st.write(
+            f"The selected market contains "
+            f"**{total_listings:,} listings** across "
+            f"**{unique_hosts:,} unique hosts**."
+        )
+
+        st.write(
+            "Use the dashboard filters to explore specific "
+            "market segments and accommodation options."
+        )
 # Dashboard navigation
 tab1, tab2, tab3, tab4 = st.tabs([
     "Market & Location",
