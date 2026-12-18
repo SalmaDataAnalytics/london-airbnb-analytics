@@ -406,7 +406,7 @@ tab1, tab2, tab3, tab4 = st.tabs([
     "Market & Location",
     "Accommodation & Property",
     "Pricing & Availability",
-    "Guest & Host Experience"
+    "Guest Experience"
 ])
 
 with tab1:
