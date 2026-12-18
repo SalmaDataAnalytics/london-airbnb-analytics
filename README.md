@@ -23,7 +23,10 @@ The project transforms Airbnb listing data into actionable insights to help host
 
 ## Dataset Overview
 
-- Source: Kaggle - London Airbnb Dataset
+- **Source:** [London Airbnb Dataset – Kaggle](https://www.kaggle.com/datasets/phananh715/london-air-bnb-dataset)
+- **Dataset Publisher:** phananh715
+- **Reported Dataset License:** MIT
+- **Dataset Version:** 1
 - Total listings: 96,871
 - Unique hosts: 55,646
 - Original dataset: 79 features
