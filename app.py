@@ -538,6 +538,75 @@ with tab2:
     )
 with tab3:  
     st.subheader("Pricing & Availability Intelligence")
+    # Price distribution analysis
+    st.markdown("#### Price Distribution")
 
+    available_prices = filtered_df["price"].dropna()
+
+    price_view = st.radio(
+        "Price Distribution View",
+        ["Exclude Outliers", "All Prices"],
+        horizontal=True,
+        key="price_distribution_view"
+    )
+
+    if not available_prices.empty:
+
+        # Calculate market-wide IQR boundaries
+        q1 = df["price"].quantile(0.25)
+        q3 = df["price"].quantile(0.75)
+        iqr = q3 - q1
+
+        lower_bound = q1 - 1.5 * iqr
+        upper_bound = q3 + 1.5 * iqr
+
+        if price_view == "Exclude Outliers":
+            histogram_prices = available_prices[
+                available_prices.between(
+                    lower_bound, upper_bound
+                )
+            ]
+        else:
+            histogram_prices = available_prices
+
+        if not histogram_prices.empty:
+
+            fig_price_distribution = px.histogram(
+                x=histogram_prices,
+                nbins=50,
+                title="Distribution of Listing Prices",
+                labels={"x": "Price"},
+                color_discrete_sequence=["#168B89"]
+            )
+
+            fig_price_distribution.update_layout(
+                template="plotly_white",
+                xaxis_title="Price",
+                yaxis_title="Number of Listings",
+                bargap=0.05,
+                height=450,
+                showlegend=False
+            )
+
+            st.plotly_chart(
+                fig_price_distribution,
+                use_container_width=True
+            )
+
+        else:
+            st.info(
+                "No prices available within the selected range."
+            )
+
+        st.caption(
+            f"Displaying {len(histogram_prices):,} "
+            f"of {len(available_prices):,} available prices. "
+            f"Market-wide IQR upper bound: {upper_bound:,.0f}."
+        )
+
+    else:
+        st.info(
+            "No price data available for the selected filters."
+        )
 with tab4:
     st.subheader("Guest Experience & Host Performance")
