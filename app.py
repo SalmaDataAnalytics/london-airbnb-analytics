@@ -165,21 +165,25 @@ st.markdown("### Key Performance Indicators")
 row1 = st.columns(4)
 
 row1[0].metric(
-    "Total Listings", f"{total_listings:,}", border=True
+    ":material/home: Total Listings",
+    f"{total_listings:,}",
+    border=True
 )
 
 row1[1].metric(
-    "Unique Hosts", f"{unique_hosts:,}", border=True
+    ":material/group: Unique Hosts",
+    f"{unique_hosts:,}",
+    border=True
 )
 
 row1[2].metric(
-    "Median Price",
+    ":material/payments: Median Price",
     format_kpi(median_price, ",.0f"),
     border=True
 )
 
 row1[3].metric(
-    "Guest Rating",
+    ":material/star: Guest Rating",
     f"{guest_rating:.2f} / 5" if pd.notna(guest_rating) else "N/A",
     border=True
 )
@@ -187,29 +191,28 @@ row1[3].metric(
 row2 = st.columns(4)
 
 row2[0].metric(
-    "Superhost Rate",
+    ":material/workspace_premium: Superhost Rate",
     f"{superhost_rate:.2f}%" if pd.notna(superhost_rate) else "N/A",
     border=True
-) 
+)
 
 row2[1].metric(
-    "Avg. Availability",
+    ":material/calendar_month: Avg. Availability",
     f"{avg_availability:.1f} days" if pd.notna(avg_availability) else "N/A",
     border=True
 )
 
 row2[2].metric(
-    "Price Coverage",
+    ":material/pie_chart: Price Coverage",
     f"{price_coverage:.2f}%" if pd.notna(price_coverage) else "N/A",
     border=True
 )
 
 row2[3].metric(
-    "Rating Coverage",
+    ":material/fact_check: Rating Coverage",
     f"{rating_coverage:.2f}%" if pd.notna(rating_coverage) else "N/A",
     border=True
 )
-
 st.divider()
 # Dashboard navigation
 tab1, tab2, tab3, tab4 = st.tabs([
