@@ -303,6 +303,104 @@ with st.expander(
             st.info(
                 "Insufficient price data for comparison."
             )
+         # Guest Experience Insights
+        st.markdown(
+            "#### :material/star: Guest Experience Insights"
+        )
+
+        experience_columns = {
+            "review_scores_accuracy": "Accuracy",
+            "review_scores_cleanliness": "Cleanliness",
+            "review_scores_checkin": "Check-in",
+            "review_scores_communication": "Communication",
+            "review_scores_location": "Location",
+            "review_scores_value": "Value"
+        }
+
+        experience_scores = filtered_df[
+            list(experience_columns.keys())
+        ].copy()
+
+        experience_scores = experience_scores.where(
+            experience_scores.ge(1)
+            & experience_scores.le(5)
+        )
+
+        experience_means = (
+            experience_scores.mean()
+            .rename(index=experience_columns)
+            .dropna()
+        )
+
+        if len(experience_means) >= 2:
+
+            highest_score = experience_means.max()
+            lowest_score = experience_means.min()
+
+            strongest = experience_means[
+                experience_means == highest_score
+            ].index.tolist()
+
+            weakest = experience_means[
+                experience_means == lowest_score
+            ].index.tolist()
+
+            guest_col1, guest_col2 = st.columns(2)
+
+            guest_col1.metric(
+                "Highest-Rated Aspect",
+                f"{highest_score:.2f} / 5"
+            )
+
+            guest_col1.write(", ".join(strongest))
+
+            guest_col2.metric(
+                "Lowest-Rated Aspect",
+                f"{lowest_score:.2f} / 5"
+            )
+
+            guest_col2.write(", ".join(weakest))
+
+            recommendations = {
+                "Accuracy": "Keep listing descriptions and photos accurate.",
+                "Cleanliness": "Review cleaning standards and quality checks.",
+                "Check-in": "Simplify arrival instructions and check-in procedures.",
+                "Communication": "Improve response times and guest communication.",
+                "Location": "Provide clearer transport and neighbourhood guidance.",
+                "Value": "Review pricing relative to amenities and service quality."
+            }
+
+            if highest_score > lowest_score:
+
+                st.markdown("**Business Insight**")
+
+                st.write(
+                    f"{', '.join(strongest)} received the highest "
+                    f"average rating, while {', '.join(weakest)} "
+                    "represents a relative improvement opportunity."
+                )
+
+                st.markdown("**Recommendation**")
+
+                for aspect in weakest:
+                    st.write(recommendations[aspect])
+
+            else:
+                st.info(
+                    "All available experience aspects "
+                    "have the same average rating."
+                )
+
+            st.caption(
+                "Insights are based on available guest "
+                "scores within the 1-5 rating range."
+            )
+
+        else:
+            st.info(
+                "Insufficient guest review data "
+                "for experience comparison."
+            )
 # Dashboard navigation
 tab1, tab2, tab3, tab4 = st.tabs([
     "Market & Location",
